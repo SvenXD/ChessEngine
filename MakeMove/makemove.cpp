@@ -4,7 +4,7 @@
 
 
 /* tldr just checks all the pieces and the POS utils to see which one is there*/
-static Piece piece_on(const Position& pos, Square sq) {
+Piece piece_on(const Position& pos, Square sq) {
     for (int p = 0; p < 12; ++p)
         if (test_bit(pos.pieces[p], sq)) return static_cast<Piece>(p);
     return PIECE_NONE;
