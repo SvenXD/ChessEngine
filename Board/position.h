@@ -11,6 +11,7 @@ struct UndoInfo {
     int    castling_rights = 0;
     int    ep_square       = -1;
     int    halfmove        = 0;
+    uint64_t hash = 0;
 };
 
 /**
@@ -28,7 +29,8 @@ struct Position {
     Square   ep_square = -1;        // -1 = none
     int      halfmove = 0;
     int      fullmove = 1;
-
+    uint64_t hash     = 0;
+    
     std::vector<UndoInfo> undo_stack; 
 };
 
