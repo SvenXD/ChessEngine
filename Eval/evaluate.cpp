@@ -1,5 +1,6 @@
 #include "evaluate.h"
 #include "pst.h"
+#include "types.h"
 #include <algorithm>
 
 // Material values in centipawns
@@ -16,7 +17,7 @@ constexpr int ROOK_PHASE   = 2;
 constexpr int QUEEN_PHASE  = 4;
 
 // Helper to pop the least significant bit (gets square index 0-63)
-inline Square pop_lsb(uint64_t& bb) {
+inline Square pop_lsb(Bitboard& bb) {
     Square sq = __builtin_ctzll(bb);
     bb &= bb - 1; // Clear the bit
     return sq;
@@ -32,13 +33,13 @@ int evaluate(const Position& pos) {
     int game_phase = 0;
 
     // --- PAWNS ---
-    uint64_t wp = pos.pieces[W_PAWN];
+    Bitboard wp = pos.pieces[W_PAWN];
     while (wp) {
         Square sq = pop_lsb(wp);
         mg_score += PAWN_VALUE + get_pst_white(PST::MG_Pawn, sq);
         eg_score += PAWN_VALUE + get_pst_white(PST::EG_Pawn, sq);
     }
-    uint64_t bp = pos.pieces[B_PAWN];
+    Bitboard bp = pos.pieces[B_PAWN];
     while (bp) {
         Square sq = pop_lsb(bp);
         mg_score -= PAWN_VALUE + get_pst_black(PST::MG_Pawn, sq);
@@ -46,14 +47,14 @@ int evaluate(const Position& pos) {
     }
 
     // --- KNIGHTS ---
-    uint64_t wn = pos.pieces[W_KNIGHT];
+    Bitboard wn = pos.pieces[W_KNIGHT];
     while (wn) {
         Square sq = pop_lsb(wn);
         mg_score += KNIGHT_VALUE + get_pst_white(PST::MG_Knight, sq);
         eg_score += KNIGHT_VALUE + get_pst_white(PST::EG_Knight, sq);
         game_phase += KNIGHT_PHASE;
     }
-    uint64_t bn = pos.pieces[B_KNIGHT];
+    Bitboard bn = pos.pieces[B_KNIGHT];
     while (bn) {
         Square sq = pop_lsb(bn);
         mg_score -= KNIGHT_VALUE + get_pst_black(PST::MG_Knight, sq);
@@ -62,14 +63,14 @@ int evaluate(const Position& pos) {
     }
 
     // --- BISHOPS ---
-    uint64_t wb = pos.pieces[W_BISHOP];
+    Bitboard wb = pos.pieces[W_BISHOP];
     while (wb) {
         Square sq = pop_lsb(wb);
         mg_score += BISHOP_VALUE + get_pst_white(PST::MG_Bishop, sq);
         eg_score += BISHOP_VALUE + get_pst_white(PST::EG_Bishop, sq);
         game_phase += BISHOP_PHASE;
     }
-    uint64_t bb = pos.pieces[B_BISHOP];
+    Bitboard bb = pos.pieces[B_BISHOP];
     while (bb) {
         Square sq = pop_lsb(bb);
         mg_score -= BISHOP_VALUE + get_pst_black(PST::MG_Bishop, sq);
@@ -78,14 +79,14 @@ int evaluate(const Position& pos) {
     }
 
     // --- ROOKS ---
-    uint64_t wr = pos.pieces[W_ROOK];
+    Bitboard wr = pos.pieces[W_ROOK];
     while (wr) {
         Square sq = pop_lsb(wr);
         mg_score += ROOK_VALUE + get_pst_white(PST::MG_Rook, sq);
         eg_score += ROOK_VALUE + get_pst_white(PST::EG_Rook, sq);
         game_phase += ROOK_PHASE;
     }
-    uint64_t br = pos.pieces[B_ROOK];
+    Bitboard br = pos.pieces[B_ROOK];
     while (br) {
         Square sq = pop_lsb(br);
         mg_score -= ROOK_VALUE + get_pst_black(PST::MG_Rook, sq);
@@ -94,14 +95,14 @@ int evaluate(const Position& pos) {
     }
 
     // --- QUEENS ---
-    uint64_t wq = pos.pieces[W_QUEEN];
+    Bitboard wq = pos.pieces[W_QUEEN];
     while (wq) {
         Square sq = pop_lsb(wq);
         mg_score += QUEEN_VALUE + get_pst_white(PST::MG_Queen, sq);
         eg_score += QUEEN_VALUE + get_pst_white(PST::EG_Queen, sq);
         game_phase += QUEEN_PHASE;
     }
-    uint64_t bq = pos.pieces[B_QUEEN];
+    Bitboard bq = pos.pieces[B_QUEEN];
     while (bq) {
         Square sq = pop_lsb(bq);
         mg_score -= QUEEN_VALUE + get_pst_black(PST::MG_Queen, sq);
@@ -118,7 +119,7 @@ int evaluate(const Position& pos) {
     mg_score -= get_pst_black(PST::MG_King, bk_sq);
     eg_score -= get_pst_black(PST::EG_King, bk_sq);
 
-    // --- TAPERED BLEND ---
+    // --- TAPERED eval ---
     game_phase = std::min(game_phase, 24); // Cap at 24 in case of early promotions
     
     int mg_weight = game_phase;

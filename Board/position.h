@@ -39,7 +39,6 @@ void put_piece(Position& pos, Piece piece, Square sq, Side color);
 
 
 void parse_fen(Position& pos, const std::string& fen);
-void print_board(const Position& pos);
 
 bool is_square_attacked(Square sq, Side attacker, const Position& pos);
 bool in_check(const Position& pos, Side c);

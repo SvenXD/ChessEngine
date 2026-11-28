@@ -35,7 +35,7 @@ static void init_knight_attacks() {
 }
 
 // ---------------------------------------------------------------------------
-// Kings: 8 one-step offsets, bounds-checked.
+// Kings: 8 one-step offsets, bounds-checked. 
 // ---------------------------------------------------------------------------
 static void init_king_attacks() {
     static const int dr[8] = { 1,  1,  1,  0,  0, -1, -1, -1};

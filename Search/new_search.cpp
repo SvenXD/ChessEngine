@@ -216,11 +216,16 @@ int quiescence(Position& pos, int alpha, int beta, ThreadData& td) {
 
     The returned value is the highest weight acheived, searches in DFS
 
-- Alpha-Beta implementation is included within the function, the main idea is, if your oponent makes a better move
-- (beta) will negate alpha (your move) and you will have a negative score, meaning its not worh searching that branch
+    * Alpha represents the lower bound or the minimun we should expect as a threshold, ej a +3 move, if we find moves
+    * that are lower than that, they are WORTHLESS AND USELESS since we have a better one, its our BEST move
+    * 
+    * Beta represents the upper bound, or in the rivals case, their own lower bound, and if theyr lower bound beats ours
+    * then it means that its an useless branch where they are winning
+    ! They will try to find the best move that benefits them and thats the comparizon, fi they have a +6 move, they WONT play
+    ! the -1249149231295 points lose for them, and if they have even after a 6.1 move, it wont matter still since they have a move that
+    ! makes their position way better than ours originally
 */
-int negamax(Position& pos, int depth, int alpha, int beta, int ply,
-            ThreadData& td, Move prev_best, Move& candidateMove) {
+int negamax(Position& pos, int depth, int alpha, int beta, int ply, ThreadData& td, Move prev_best, Move& candidateMove) {
     if (td.should_stop()) return 0;
 
     int orig_alpha = alpha;
@@ -242,7 +247,7 @@ int negamax(Position& pos, int depth, int alpha, int beta, int ply,
     }
 
     if (depth <= 0) {
-        return quiescence(pos, alpha, beta, td); // REPLACED: evaluate(pos) -> quiescence
+        return quiescence(pos, alpha, beta, td); 
     }
 
     std::vector<Move> moves;
