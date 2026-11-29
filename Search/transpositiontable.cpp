@@ -21,27 +21,26 @@ void TranspositionTable::clear() {
     }
 }
 
+
 uint64_t TranspositionTable::packData(Move m, int score, int depth, TTFlag flag) const {
     uint64_t data = 0;
 
-    // Move: 32 bits
-    data |= (static_cast<uint64_t>(m) & 0xFFFFFFFF);
-    
-    // Score: 16 bits (Cast to int16_t first to preserve negative signs)
-    data |= (static_cast<uint64_t>(static_cast<uint16_t>(static_cast<int16_t>(score))) << 32);
-    
-    // Depth: 8 bits
+    // Move: 16 bits.
+    data |= static_cast<uint64_t>(m) & 0xFFFF;
+
+    // Score: full 32 bits, preserving negative values.
+    data |= (static_cast<uint64_t>(static_cast<uint32_t>(score))) << 16;
+
+    // Depth and bound flag.
     data |= (static_cast<uint64_t>(depth & 0xFF) << 48);
-    
-    // Flag: 8 bits
     data |= (static_cast<uint64_t>(flag & 0xFF) << 56);
 
     return data;
 }
 
 void TranspositionTable::unpackData(uint64_t data, Move& m, int& score, int& depth, TTFlag& flag) const {
-    m  = static_cast<uint32_t>(data & 0xFFFFFFFF);
-    score = static_cast<int16_t>((data >> 32) & 0xFFFF);
+    m = static_cast<Move>(data & 0xFFFF);
+    score = static_cast<int32_t>((data >> 16) & 0xFFFFFFFF);
     depth = static_cast<int>((data >> 48) & 0xFF);
     flag  = static_cast<TTFlag>((data >> 56) & 0xFF);
 }
