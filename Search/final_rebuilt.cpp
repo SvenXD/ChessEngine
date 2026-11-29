@@ -5,7 +5,7 @@
 
 static int INF = 50000;
 
-int negamax(Position& pos, int depth, Move& candidateMove, int ply){
+int negamax(Position& pos, int depth, Move& candidateMove, int ply, int alpha, int beta){
     if(depth == 0){
         return evaluate(pos);
     }
@@ -19,7 +19,7 @@ int negamax(Position& pos, int depth, Move& candidateMove, int ply){
 
         make_move(pos,m);
 
-        int score  = -negamax(pos,depth-1,dummyMove, ply+1);
+        int score  = -negamax(pos,depth-1,dummyMove, ply+1, -beta, -alpha);
 
         unmake_move(pos,m);
 
@@ -28,6 +28,14 @@ int negamax(Position& pos, int depth, Move& candidateMove, int ply){
             if(ply == 0){
                 candidateMove = m;
             }
+        }
+
+        if(best > alpha){
+            alpha = best;
+        }
+
+        if(alpha >= beta){
+            break;
         }
     }
 
