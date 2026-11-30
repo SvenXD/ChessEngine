@@ -1,6 +1,6 @@
 #include "evaluate.h"
 #include "pst.h"
-#include "types.h"
+#include "../Utils/types.h"
 #include <algorithm>
 
 // Material values in centipawns

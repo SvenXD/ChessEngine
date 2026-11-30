@@ -2,11 +2,22 @@
 #include "../MakeMove/makemove.h"
 #include "../MoveGen/movegen.h"
 #include <vector>
+#include <thread>
+#include <mutex>
 #include "transpositiontable.h"
 #include "zobrist.h"
 
 constexpr int INF = 50000;
 constexpr int MATE_SCORE = 50000;
+std::atomic<bool> stopSearch{false};
+
+struct SearchResult {
+    Move bestMove = 0;
+    int bestScore = -INF;
+    int completedDepth = 0;
+};
+SearchResult globalResult;
+std::mutex stopMutex;
 
 inline int scoreToTt(int score, int ply) {
     if (score >  MATE_SCORE - 128) return score + ply;
@@ -20,9 +31,13 @@ inline int scoreFromTt(int score, int ply) {
     return score;
 }
 
-TranspositionTable tt(16);
+static TranspositionTable tt(16);
 
 int negamax(Position& pos, int depth, Move& candidateMove, int ply, int alpha, int beta){
+
+    if (stopSearch.load(std::memory_order_relaxed)) {
+        return 0;
+    }
 
     int ogAlpha = alpha;
 
@@ -35,7 +50,7 @@ int negamax(Position& pos, int depth, Move& candidateMove, int ply, int alpha, i
 
     if( tt.probe(hash,ttMove,ttScore,ttDepth,ttFlag)){
     
-        if (ttDepth >= depth) {
+        if (ply > 0 && ttDepth >= depth) {
             if (ttFlag == TT_EXACT) {
                 return scoreFromTt(ttScore, ply);
             }
@@ -62,6 +77,16 @@ int negamax(Position& pos, int depth, Move& candidateMove, int ply, int alpha, i
     Move currentBestMove = 0;
     int legalMoves = 0;
 
+    // To ensure if a best move exists, we put it first to look at.
+    if(ttMove != 0){
+        for(size_t i = 0; i <  moves.size(); i++){
+            if(moves[i] == ttMove){
+                std::swap(moves[0], moves[i]);
+                break;
+            }
+        }
+    }
+    
     for(Move m : moves){
 
         make_move(pos,m);
@@ -78,6 +103,10 @@ int negamax(Position& pos, int depth, Move& candidateMove, int ply, int alpha, i
 
         unmake_move(pos,m);
 
+        if (stopSearch.load(std::memory_order_relaxed)) {
+            return best;
+        }
+
         if(score > best){
             best = score;
             currentBestMove = m;
@@ -85,6 +114,7 @@ int negamax(Position& pos, int depth, Move& candidateMove, int ply, int alpha, i
                 candidateMove = m;
             }
         }
+
 
         if(best > alpha){
             alpha = best;
@@ -102,16 +132,69 @@ int negamax(Position& pos, int depth, Move& candidateMove, int ply, int alpha, i
         return 0; // Stalemate
     }
 
-    TTFlag flag;
-    if (best <= ogAlpha) {
-        flag = TT_UPPER;
-    } else if (best >= beta) {
-        flag = TT_LOWER;
-    } else {
-        flag = TT_EXACT;
+    if (!stopSearch.load(std::memory_order_relaxed)) {
+        TTFlag flag;
+        if (best <= ogAlpha) {
+            flag = TT_UPPER;
+        } else if (best >= beta) {
+            flag = TT_LOWER;
+        } else {
+            flag = TT_EXACT;
+        }
+
+        tt.store(hash, currentBestMove, scoreToTt(best, ply), depth, flag);
     }
 
-    tt.store(hash, currentBestMove, scoreToTt(best, ply), depth, flag);
     return best;
-    
+}
+
+void searchWorker(Position pos, int depth, int threadId){
+    Move localMove = 0;
+
+    int startDepth = 1 + (threadId % 3); // Threads start at 1, 2, or 3
+    int depthStep  = (threadId % 2 == 0) ? 1 : 2;
+
+    for(int i = startDepth; i <= depth; i += depthStep){
+        if(stopSearch.load(std::memory_order_relaxed)){
+            break;
+        }
+
+        int score = negamax(pos, i, localMove, 0, -INF, INF);
+
+        if (!stopSearch.load(std::memory_order_relaxed) && localMove != 0) {
+            std::lock_guard<std::mutex> lock(stopMutex);
+            if (i > globalResult.completedDepth) {
+                globalResult.completedDepth = i;
+                globalResult.bestMove = localMove;
+                globalResult.bestScore = score;
+            }
+            if (threadId == 0 && i == depth) {
+                stopSearch.store(true, std::memory_order_relaxed);
+                break;
+            }
+        }
+    }
+
+    if (threadId == 0) {
+        stopSearch.store(true, std::memory_order_relaxed);
+    }
+}
+
+Move parallelSearch(Position& pos, int maxDepth, int numThreads){
+    globalResult = SearchResult{};
+    stopSearch.store(false, std::memory_order_relaxed);
+    std::vector<std::thread> threads;
+
+    for(int i = 1; i < numThreads; i++){
+        threads.emplace_back(searchWorker,pos,maxDepth,i);
+    }
+
+    searchWorker(pos, maxDepth, 0);
+
+    for (auto& t : threads) {
+        t.join();
+    }
+
+    return globalResult.bestMove;
+
 }

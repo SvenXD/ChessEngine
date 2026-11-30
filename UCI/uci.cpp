@@ -5,11 +5,8 @@
 #include "../Board/move.h"
 #include "../MoveGen/movegen.h"
 #include "../MakeMove/makemove.h"
-#include "../Search/new_search.h"
-#include <algorithm>
-#include <cstdint>
+#include "../Search/final_rebuilt.h"
 #include <iostream>
-#include <limits>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -95,54 +92,16 @@ void parse_position(const std::string& command, Position& pos) {
 void parse_go(const std::string& command, Position& pos) {
     std::istringstream ss(command);
     std::string token;
-    int depth = -1;
-    int move_time = -1;
-    int white_time = -1;
-    int black_time = -1;
-    int white_increment = 0;
-    int black_increment = 0;
-    int moves_to_go = 30;
+    int depth = 5;
 
     while (ss >> token) {
-        int value;
         if (token == "depth") {
-            if (ss >> value) depth = value;
-        } else if (token == "movetime") {
-            if (ss >> value) move_time = value;
-        } else if (token == "wtime") {
-            if (ss >> value) white_time = value;
-        } else if (token == "btime") {
-            if (ss >> value) black_time = value;
-        } else if (token == "winc") {
-            if (ss >> value) white_increment = value;
-        } else if (token == "binc") {
-            if (ss >> value) black_increment = value;
-        } else if (token == "movestogo") {
-            if (ss >> value) moves_to_go = value;
+            if (!(ss >> depth) || depth < 1) depth = 5;
+            break;
         }
     }
 
-    Move best;
-    if (depth > 0) {
-        best = searchBestMove(pos, depth);
-    } else {
-        int time_limit = move_time;
-        if (time_limit < 0) {
-            int remaining = (pos.side_to_move == WHITE) ? white_time : black_time;
-            int increment = (pos.side_to_move == WHITE) ? white_increment : black_increment;
-            if (remaining >= 0) {
-                int safe_moves_to_go = std::max(1, moves_to_go);
-                int64_t budget = remaining / (safe_moves_to_go + 1LL) +
-                                 std::max(0, increment) * 3LL / 4;
-                budget = std::min<int64_t>(budget, std::max(1, remaining / 2));
-                time_limit = static_cast<int>(std::max<int64_t>(
-                    1, std::min<int64_t>(budget, std::numeric_limits<int>::max())));
-            } else {
-                time_limit = 1000;
-            }
-        }
-        best = searchBestMoveTimed(pos, time_limit);
-    }
+    Move best = parallelSearch(pos, depth, 4);
 
     if (best == 0) {
         // No legal move (checkmate / stalemate) — some GUIs expect a null reply.
