@@ -42,6 +42,10 @@ void loadTranspositionTable(const std::string& file) {
     BinarySerializer::loadTable(file, tt);
 }
 
+void clearTranspositionTable(){
+    tt.clear();
+}
+
 int negamax(Position& pos, int depth, Move& candidateMove, int ply, int alpha, int beta){
 
     if (stopSearch.load(std::memory_order_relaxed)) {

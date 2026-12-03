@@ -9,3 +9,4 @@ constexpr int MATE_SCORE = 50000;
 Move parallelSearch(Position& pos, int maxDepth, int numThreads);
 void saveTranspositionTable(const std::string& file);
 void loadTranspositionTable(const std::string& file);
+void clearTranspositionTable();

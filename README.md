@@ -17,18 +17,16 @@ A C++17 chess engine built around bitboards, with move generation, position eval
 | Directory or file | Contents |
 | --- | --- |
 | `Attacks/` | Precomputed pawn, knight, and king attacks; sliding-piece attacks |
-| `Board/` | Position representation, FEN parsing, check detection, and move encoding |
 | `MoveGen/` | Pseudo-legal move generation |
 | `MakeMove/` | Applying and undoing moves |
 | `Eval/` | Material and piece-square evaluation |
 | `Search/` | Negamax search, transposition table, and parallel workers |
-| `Board/zobrist.*` | Zobrist keys for positions and repetition comparison |
+| `Board/` | Utils for the position and move representation |
 | `UCI/` | UCI command and position parsing |
 | `LichessCommunicator/` | Lichess API requests and game streaming |
 | `Players/` | Player interface, human input, and Lichess game control |
 | `Game/` | Game state, legal move application, and undo/history |
 | `Serialization/` | Binary transposition-table save/load |
-| `tests/` | Perft regression check for the initial position |
 | `benchmarks/` | 1/2/4-thread Lazy SMP timing utility |
 | `Exceptions/` | Chess and API exception types |
 | `Utils/` | Shared chess types, bitboard utilities, and `FixedList<T, N>` |
@@ -39,6 +37,7 @@ A C++17 chess engine built around bitboards, with move generation, position eval
 - CMake 3.16 or newer
 - A C++17 compiler
 - Thread support
+- Raylib in `C:/raylib/raylib/src`
 - `curl` available on `PATH` when using the Lichess communicator
 
 ## Build
@@ -48,32 +47,12 @@ Run these commands from the repository root:
 ```powershell
 cmake -S . -B build
 cmake --build build
-ctest --test-dir build --output-on-failure
 ```
 
-The default build creates `chess_uci`, `perft`, and `lazy_smp_benchmark`.
-The optional GUI requires a Raylib CMake package:
+The build creates `chess_gui`, `chess_uci`, `perft`, and `lazy_smp_benchmark`. It copies `assets/` beside the GUI executable so its relative asset paths work from the build output directory.
 
-```powershell
-cmake -S . -B build -DCHESS_BUILD_GUI=ON
-cmake --build build --target chess_gui
-```
 
-Use `-DCHESS_ENABLE_ASAN=ON` to enable AddressSanitizer where supported. The GUI target copies `assets/` beside the executable so its relative asset paths work from the build output directory.
-
-## Validation and timing
-
-`perft` checks the standard starting-position node totals through depth 5:
-
-```powershell
-.\build\perft.exe 5
-```
-
-`lazy_smp_benchmark [depth]` runs the same initial position with 1, 2, and 4 search threads and prints CSV output. Compare runs on an otherwise idle machine; search timings vary with hardware and system load.
-
-## Work-in-progress foundations
-
-`foundation_tests` checks the fixed list's capacity, human move handoff, board display and lookup, hash-based position equality, legal move/undo through `GameManager`, and transposition-table save/load including rejected invalid files. It is not a full chess rules test; perft checks move generation separately.
+## Implementation notes
 
 `FixedList<T, N>` is an array with a count of how many values have been added. `pushBack` puts a value into the next array slot; it reports a full list by throwing `std::length_error`. Move generation writes moves directly into a `FixedList<Move, 256>`, so it does not need a separate vector or per-generator template functions.
 

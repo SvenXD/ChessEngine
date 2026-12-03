@@ -16,8 +16,7 @@ const std::uint64_t expectedNodes[] = {
     0, 20, 400, 8902, 197281, 4865609, 119060324
 };
 
-std::uint64_t perft(Position& position, int depth)
-{
+std::uint64_t perft(Position& position, int depth){
     if (depth == 0) {
         return 1;
     }
@@ -39,23 +38,9 @@ std::uint64_t perft(Position& position, int depth)
 
 }
 
-int main(int argc, char* argv[])
-{
+int main(){
     int maxDepth = 6;
-    if (argc > 2) {
-        std::cerr << "Usage: perft [max-depth (1-6)]\n";
-        return EXIT_FAILURE;
-    }
-    if (argc == 2) {
-        char* end = nullptr;
-        long parsed = std::strtol(argv[1], &end, 10);
-        if (end == argv[1] || *end != '\0' || parsed < 1 || parsed > 6) {
-            std::cerr << "Usage: perft [max-depth (1-6)]\n";
-            return EXIT_FAILURE;
-        }
-        maxDepth = static_cast<int>(parsed);
-    }
-
+    
     init_attack_tables();
     Position position;
     parse_fen(position, startPosition);
@@ -66,8 +51,8 @@ int main(int argc, char* argv[])
         if (nodes != expectedNodes[depth]) {
             std::cerr << "Expected " << expectedNodes[depth]
                       << " nodes at depth " << depth << '\n';
-            return EXIT_FAILURE;
+            return -1;
         }
     }
-    return EXIT_SUCCESS;
+    return 0;
 }

@@ -8,3 +8,4 @@ lichessBridgeTest.cpp
 test/
 TODO
 maintest.cpp
+transposition_table.bin

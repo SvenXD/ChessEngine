@@ -12,34 +12,28 @@ const char startPosition[] =
 
 }
 
-GameManager::GameManager()
-{
+GameManager::GameManager(){
     reset(startPosition);
 }
 
-Position& GameManager::position()
-{
+Position& GameManager::position(){
     return currentPosition;
 }
 
-const Position& GameManager::position() const
-{
+const Position& GameManager::position() const{
     return currentPosition;
 }
 
-const std::vector<Move>& GameManager::moveHistory() const
-{
+const std::vector<Move>& GameManager::moveHistory() const{
     return playedMoves;
 }
 
-void GameManager::reset(const std::string& fen)
-{
+void GameManager::reset(const std::string& fen){
     parse_fen(currentPosition, fen);
     playedMoves.clear();
 }
 
-bool GameManager::playMove(Move move)
-{
+bool GameManager::playMove(Move move){
     FixedList<Move, 256> candidates;
     generateMoves(currentPosition, candidates);
     bool generated = false;
@@ -65,8 +59,7 @@ bool GameManager::playMove(Move move)
     return true;
 }
 
-bool GameManager::playSelectedMove(Player& player)
-{
+bool GameManager::playSelectedMove(Player& player){
     Move move = 0;
     if (!player.getSelectedMove(currentPosition, move)) {
         return false;
@@ -74,8 +67,7 @@ bool GameManager::playSelectedMove(Player& player)
     return playMove(move);
 }
 
-bool GameManager::undoLastMove()
-{
+bool GameManager::undoLastMove(){
     if (playedMoves.empty()) {
         return false;
     }

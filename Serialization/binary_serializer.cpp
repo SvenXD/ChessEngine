@@ -6,20 +6,15 @@
 #include <cstdint>
 #include <fstream>
 
-void BinarySerializer::saveTable(
-    const std::string& file,
-    const TranspositionTable& table)
-{
+void BinarySerializer::saveTable(const std::string& file, const TranspositionTable& table){
     std::ofstream output(file, std::ios::binary);
     if (!output) {
         throw ChessFileException("Could not open transposition table for writing");
     }
 
-    for (std::size_t index = 0; index < table.numEntries; ++index) {
-        const std::uint64_t key =
-            table.table[index].key.load(std::memory_order_relaxed);
-        const std::uint64_t data =
-            table.table[index].data.load(std::memory_order_relaxed);
+    for (int i = 0; i < table.numEntries; i++) {
+        std::uint64_t key = table.table[i].key.load(std::memory_order_relaxed);
+        std::uint64_t data = table.table[i].data.load(std::memory_order_relaxed);
 
         output.write(reinterpret_cast<const char*>(&key), sizeof(key));
         output.write(reinterpret_cast<const char*>(&data), sizeof(data));
@@ -30,16 +25,13 @@ void BinarySerializer::saveTable(
     }
 }
 
-void BinarySerializer::loadTable(
-    const std::string& file,
-    TranspositionTable& table)
-{
+void BinarySerializer::loadTable( const std::string& file, TranspositionTable& table){
     std::ifstream input(file, std::ios::binary);
     if (!input) {
-        throw ChessFileException("Could not open transposition table for reading");
+        throw ChessFileException("Could not open transposition table");
     }
 
-    for (std::size_t index = 0; index < table.numEntries; ++index) {
+    for (int i = 0; i < table.numEntries; i++) {
         std::uint64_t key = 0;
         std::uint64_t data = 0;
 
@@ -49,7 +41,7 @@ void BinarySerializer::loadTable(
             throw ChessFileException("Transposition table file is incomplete");
         }
 
-        table.table[index].key.store(key, std::memory_order_relaxed);
-        table.table[index].data.store(data, std::memory_order_relaxed);
+        table.table[i].key.store(key, std::memory_order_relaxed);
+        table.table[i].data.store(data, std::memory_order_relaxed);
     }
 }

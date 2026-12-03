@@ -1,7 +1,6 @@
 #include "humanplayer.h"
 
-bool HumanPlayer::getSelectedMove(Position&, Move& move)
-{
+bool HumanPlayer::getSelectedMove(Position&, Move& move){
     if (!hasSelectedMove) {
         move = 0;
         return false;
@@ -12,8 +11,7 @@ bool HumanPlayer::getSelectedMove(Position&, Move& move)
     return true;
 }
 
-void HumanPlayer::submitMove(Move move)
-{
+void HumanPlayer::submitMove(Move move){
     selectedMove = move;
     hasSelectedMove = move != 0;
 }
