@@ -195,6 +195,28 @@ Move parallelSearch(Position& pos, int maxDepth, int numThreads){
         t.join();
     }
 
-    return globalResult.bestMove;
+    Move bestMove = globalResult.bestMove;
+    if (bestMove != 0) {
+        std::vector<Move> moves;
+        generate_moves(pos, moves);
+        bool legal = false;
+
+        for (Move move : moves) {
+            if (move == bestMove) {
+                Position copy = pos;
+                make_move(copy, move);
+                if (!in_check(copy, pos.side_to_move)) {
+                    legal = true;
+                }
+                break;
+            }
+        }
+
+        if (!legal) {
+            return 0;
+        }
+    }
+
+    return bestMove;
 
 }

@@ -15,7 +15,7 @@
 extern void parse_fen(Position& pos, const std::string& fen);
 //extern uint64_t perft_divide(Position& pos, int depth);
 
-// Helper: Converts a string like "e2e4" or "e7e8q" into your engine's Move object
+// Helper: Converts a string like "e2e4" or "e7e8q" into Move 
 Move parse_move(const std::string& move_str, const Position& pos) {
     if (move_str.length() != 4 && move_str.length() != 5) {
         return 0;
@@ -54,7 +54,11 @@ Move parse_move(const std::string& move_str, const Position& pos) {
         if (from_sq(move) == source_sq && to_sq(move) == target_sq &&
             ((move_str.length() == 5 && flag_of(move) == requested_promotion) ||
              (move_str.length() == 4 && !is_promotion(move)))) {
-            return move;
+            Position copy = pos;
+            make_move(copy, move);
+            if (!in_check(copy, pos.side_to_move)) {
+                return move;
+            }
         }
     }
     return 0; // Invalid or illegal move
