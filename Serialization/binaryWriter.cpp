@@ -1,4 +1,4 @@
-#include "binary_serializer.h"
+#include "binaryWriter.h"
 
 #include "../Exceptions/exceptions.h"
 #include "../Search/transpositiontable.h"

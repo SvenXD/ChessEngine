@@ -4,9 +4,7 @@
 #include "../MoveGen/movegen.h"
 
 #include <cstdint>
-#include <cstdlib>
 #include <iostream>
-#include <vector>
 
 namespace {
 

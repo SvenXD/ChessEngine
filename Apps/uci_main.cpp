@@ -5,8 +5,7 @@
 
 #include <iostream>
 
-int main()
-{
+int main(){
     Zobrist::generateSeeds();
     try {
         loadTranspositionTable("transposition_table.bin");
@@ -22,7 +21,7 @@ int main()
     } catch (const ChessFileException& error) {
         std::cerr << "Could not save transposition table: "
                   << error.what() << '\n';
-        return 1;
+        return -1;
     }
     return 0;
 }

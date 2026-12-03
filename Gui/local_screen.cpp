@@ -27,11 +27,11 @@ enum class GameState {
     Stalemate
 };
 
-constexpr int boardSize = 800;
-constexpr int sqSize = 100;
-constexpr int panelWidth = 300;
-constexpr int screenWidth = boardSize + panelWidth;
-constexpr int screenHeight = boardSize;
+const int boardSize = 800;
+const int sqSize = 100;
+const int panelWidth = 300;
+const int screenWidth = boardSize + panelWidth;
+const int screenHeight = boardSize;
 const char startPosition[] =
     "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
@@ -107,7 +107,9 @@ GameState getGameState(const Position& p) {
 }
 
 void drawPieceCentered(Texture2D tex, float centerX, float centerY) {
-    if (tex.id == 0) return;
+    if (tex.id == 0){
+        return;
+    } 
     float maxDim = (tex.width > tex.height) ? (float)tex.width : (float)tex.height;
     float scale = (float)sqSize / maxDim;
     float drawW = tex.width * scale;
@@ -212,7 +214,6 @@ bool localFrame() {
     } else if (gameState == GameState::InProgress) {
         Vector2 mouse = GetMousePosition();
 
-        // Mouse button pressed: pick up piece (start drag) or execute click-to-move destination
         if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
             int clickedSq = screenToSquare(mouse.x, mouse.y);
 

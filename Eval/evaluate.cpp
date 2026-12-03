@@ -5,21 +5,21 @@
 #include <algorithm>
 
 // Material values in centipawns
-constexpr int PAWN_VALUE   = 100;
-constexpr int KNIGHT_VALUE = 300;
-constexpr int BISHOP_VALUE = 300;
-constexpr int ROOK_VALUE   = 500;
-constexpr int QUEEN_VALUE  = 900;
+const int PAWN_VALUE   = 100;
+const int KNIGHT_VALUE = 300;
+const int BISHOP_VALUE = 300;
+const int ROOK_VALUE   = 500;
+const int QUEEN_VALUE  = 900;
 
 // Phase weights (max 24 at the start of a game)
-constexpr int KNIGHT_PHASE = 1;
-constexpr int BISHOP_PHASE = 1;
-constexpr int ROOK_PHASE   = 2;
-constexpr int QUEEN_PHASE  = 4;
+const int KNIGHT_PHASE = 1;
+const int BISHOP_PHASE = 1;
+const int ROOK_PHASE   = 2;
+const int QUEEN_PHASE  = 4;
 
 // Lookup helpers
-inline int get_pst_white(const int pst[64], Square sq) { return pst[sq ^ 56]; }
-inline int get_pst_black(const int pst[64], Square sq) { return pst[sq]; }
+int get_pst_white(const int pst[64], Square sq) { return pst[sq ^ 56]; }
+int get_pst_black(const int pst[64], Square sq) { return pst[sq]; }
 
 int evaluate(const Position& pos) {
     int mg_score = 0;

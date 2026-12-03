@@ -6,10 +6,10 @@
 #include <mutex>
 #include "transpositiontable.h"
 #include "../Board/zobrist.h"
-#include "../Serialization/binary_serializer.h"
+#include "../Serialization/binaryWriter.h"
 
-constexpr int INF = 50000;
-constexpr int MATE_SCORE = 50000;
+const int INF = 50000;
+const int MATE_SCORE = 50000;
 std::atomic<bool> stopSearch{false};
 
 struct SearchResult {
@@ -20,13 +20,13 @@ struct SearchResult {
 SearchResult globalResult;
 std::mutex stopMutex;
 
-inline int scoreToTt(int score, int ply) {
+int scoreToTt(int score, int ply) {
     if (score >  MATE_SCORE - 128) return score + ply;
     if (score < -MATE_SCORE + 128) return score - ply;
     return score;
 }
 
-inline int scoreFromTt(int score, int ply) {
+int scoreFromTt(int score, int ply) {
     if (score >  MATE_SCORE - 128) return score - ply;
     if (score < -MATE_SCORE + 128) return score + ply;
     return score;
@@ -92,7 +92,7 @@ int negamax(Position& pos, int depth, Move& candidateMove, int ply, int alpha, i
 
     // To ensure if a best move exists, we put it first to look at.
     if(ttMove != 0){
-        for(size_t i = 0; i <  moves.size(); i++){
+        for(int i = 0; i <  moves.size(); i++){
             if(moves[i] == ttMove){
                 std::swap(moves[0], moves[i]);
                 break;
