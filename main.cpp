@@ -1,8 +1,8 @@
 #include "Attacks/precomputed.h"
 #include "Search/zobrist.h"
 
-#include "GUI/ui.h"
-#include "GUI/screens.h"
+#include "Gui/ui.h"
+#include "Gui/screens.h"
 
 enum class Screen {
      Menu,

@@ -1,5 +1,4 @@
 #include "Attacks/precomputed.h"
-#include "Board/position.h"
 #include "Board/move.h"
 #include "Utils/bit_utils.h"
 #include "UCI/uci.h"
@@ -8,7 +7,7 @@
 #include "Search/final_rebuilt.h"
 #include "Search/zobrist.h"
 
-#include "GUI/ui.h"
+#include "Gui/ui.h"
 
 #include <string>
 #include <iostream>

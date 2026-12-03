@@ -2,6 +2,7 @@
 
 #include <string>
 #include <vector>
+#include <iosfwd>
 #include "../Utils/types.h"
 
 
@@ -32,7 +33,13 @@ struct Position {
     uint64_t hash     = 0;
     
     std::vector<UndoInfo> undo_stack; 
+
+    Piece operator[](Square square) const;
+    bool operator==(const Position& other) const;
+    bool operator!=(const Position& other) const;
 };
+
+std::ostream& operator<<(std::ostream& output, const Position& position);
 
 Piece pieceGetter(char c);
 void put_piece(Position& pos, Piece piece, Square sq, Side color);

@@ -24,9 +24,14 @@ A C++17 chess engine built around bitboards, with move generation, position eval
 | `Search/` | Search implementations, transposition table, and Zobrist hashing |
 | `UCI/` | UCI command and position parsing |
 | `LichessCommunicator/` | Lichess API requests and game streaming |
+| `Players/` | Player interface, human input, and Lichess game control |
+| `Game/` | Game state, legal move application, and undo/history |
+| `Serialization/` | Binary game-save interface (format and implementation pending) |
+| `tests/` | Perft regression check for the initial position |
+| `benchmarks/` | 1/2/4-thread Lazy SMP timing utility |
 | `Exceptions/` | Chess and API exception types |
-| `Utils/` | Shared chess types and bitboard utilities |
-| `maintest.cpp` | Interactive Lichess test executable entry point |
+| `Utils/` | Shared chess types, bitboard utilities, and `FixedList<T, N>` |
+| `Apps/` | Standalone executable entry points |
 
 ## Requirements
 
@@ -41,21 +46,45 @@ Run these commands from the repository root:
 
 ```powershell
 cmake -S . -B build
-cmake --build build --target maintest
+cmake --build build
+ctest --test-dir build --output-on-failure
 ```
 
-The executable is named `maintest`. Its output directory depends on the selected CMake generator. For a single-configuration generator, it is typically `build/maintest.exe` on Windows or `build/maintest` on Linux.
+The default build creates `chess_uci`, `perft`, and `lazy_smp_benchmark`.
+The optional GUI requires a Raylib CMake package:
 
-## Run the Lichess test program
+```powershell
+cmake -S . -B build -DCHESS_BUILD_GUI=ON
+cmake --build build --target chess_gui
+```
 
-Set the `token` and `bn` values in `maintest.cpp` for the Lichess bot account, build the `maintest` target, and run the resulting executable.
+Use `-DCHESS_ENABLE_ASAN=ON` to enable AddressSanitizer where supported. The GUI target copies `assets/` beside the executable so its relative asset paths work from the build output directory.
 
-The program prompts for:
+## Validation and timing
 
-1. A challenge ID to accept, or `skip`.
-2. An eight-character game ID to stream, or `skip`.
+`perft` checks the standard starting-position node totals through depth 5:
 
-While streaming, the communicator identifies the bot's side from the game data, rebuilds the position from the move list, searches to depth 6 with four workers, and submits the selected move. API calls require network access and a valid Lichess token. Keep the token private and do not commit it to the repository.
+```powershell
+.\build\perft.exe 5
+```
+
+`lazy_smp_benchmark [depth]` runs the same initial position with 1, 2, and 4 search threads and prints CSV output. Compare runs on an otherwise idle machine; search timings vary with hardware and system load.
+
+## Work-in-progress foundations
+
+`foundation_tests` is a small check of the starter pieces: it checks the fixed list's capacity, human move handoff, board display and lookup, and a legal move/undo through `GameManager`. It is not a full chess rules test; perft checks move generation separately.
+
+`FixedList<T, N>` uses an array for its storage and adds a count of how many slots are filled. It is not different from an array in how it stores moves; it saves callers from separately managing the array and its count. `pushBack` adds one item and returns `false` if all `N` slots are already used. The planned use is `FixedList<Move, 256>` in move generation: it can hold the generated moves without `std::vector` allocating more storage while searching. Move generation still uses `std::vector` today, so this benefit starts only after that integration.
+
+Planned implementation order:
+
+1. Connect the GUI's human move input to `HumanPlayer`, then have `GameManager` request and validate moves from the selected `Player`.
+2. Have the GUI call `LichessPlayer`; it forwards challenge and game requests to `LichessCommunicator`. The communicator remains responsible for its existing Lichess communication and game-stream flow.
+3. Implement a versioned binary save format for the starting position and move history, and reject malformed files with `ChessFileException`.
+
+The binary serializer currently defines the data/API shape only; the file format and implementation remain to be done.
+
+The UCI executable can be launched as `chess_uci` and accepts standard UCI commands on stdin.
 
 ## UCI module
 

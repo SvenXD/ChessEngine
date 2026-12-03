@@ -1,12 +1,12 @@
-#include "GUI/ui.h"
-#include "LichessCommunicator/lichesscommunicator.h"
+#include "Gui/ui.h"
 #include "Exceptions/exceptions.h"
+#include "Players/lichess_player.h"
 
 #include <string>
 
 namespace {
 
-const std::string BOT_NAME = "sven_bot";
+const std::string botName = "sven_bot";
 
 std::string token;
 std::string gameId;
@@ -16,8 +16,8 @@ bool idActive = false;
 
 void acceptChallenge() {
     try {
-        LichessCommunicator communicator(token, BOT_NAME);
-        communicator.acceptChallenge(gameId);
+        LichessPlayer player(token, botName);
+        player.acceptChallenge(gameId);
         status = "Challenge " + gameId + " accepted";
     } catch (const ChessAPIException& error) {
         status = std::string("Error: ") + error.what();
@@ -27,8 +27,8 @@ void acceptChallenge() {
 void streamGame() {
 
     try {
-        LichessCommunicator communicator(token, BOT_NAME);
-        communicator.streamGame(gameId);
+        LichessPlayer player(token, botName);
+        player.streamGame(gameId);
         status = "Game finished";
     } catch (const ChessAPIException& error) {
         status = std::string("Error: ") + error.what();

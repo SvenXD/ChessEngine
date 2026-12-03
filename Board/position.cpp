@@ -1,7 +1,53 @@
 #include "position.h"
 #include "../Attacks/precomputed.h"
 #include "../Attacks/sliding.h"
+#include <ostream>
+#include <stdexcept>
 #include <sstream>
+
+Piece Position::operator[](Square square) const {
+    if (square < 0 || square >= 64) {
+        throw std::out_of_range("Position square must be between 0 and 63");
+    }
+
+    const Bitboard mask = Bitboard{1} << square;
+    for (int piece = 0; piece < PIECE_NUMBER; ++piece) {
+        if (pieces[piece] & mask) {
+            return static_cast<Piece>(piece);
+        }
+    }
+    return PIECE_NONE;
+}
+
+bool Position::operator==(const Position& other) const {
+    for (int piece = 0; piece < PIECE_NUMBER; ++piece) {
+        if (pieces[piece] != other.pieces[piece]) {
+            return false;
+        }
+    }
+    return side_to_move == other.side_to_move &&
+           castling_rights == other.castling_rights &&
+           ep_square == other.ep_square;
+}
+
+bool Position::operator!=(const Position& other) const {
+    return !(*this == other);
+}
+
+std::ostream& operator<<(std::ostream& output, const Position& position) {
+    const char symbols[] = "PNBRQKpnbrqk";
+
+    for (int rank = 7; rank >= 0; --rank) {
+        output << rank + 1 << ' ';
+        for (int file = 0; file < 8; ++file) {
+            const Piece piece = position[make_square(file, rank)];
+            output << (piece == PIECE_NONE ? '.' : symbols[static_cast<int>(piece)]) << ' ';
+        }
+        output << '\n';
+    }
+    output << "  a b c d e f g h\n";
+    return output;
+}
 
 bool is_square_attacked(Square sq, Side attacker, const Position& pos) {
     Side defender = static_cast<Side>(1 - attacker);

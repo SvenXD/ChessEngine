@@ -1,7 +1,4 @@
 #include "makemove.h"
-#include "../Board/position.h"
-
-
 
 /* tldr just checks all the pieces and the POS utils to see which one is there*/
 Piece piece_on(const Position& pos, Square sq) {

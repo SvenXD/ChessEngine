@@ -1,7 +1,6 @@
 // uci.cpp
 #include "uci.h"
 #include "../Attacks/precomputed.h"
-#include "../Board/position.h"
 #include "../Board/move.h"
 #include "../MoveGen/movegen.h"
 #include "../MakeMove/makemove.h"
