@@ -9,7 +9,7 @@ enum Side{
 };
 
 enum PieceType{
-    PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING,  PIECE_TYPE_NUMBER = 6, NONE = 6
+    PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING,  NONE = 6
 };
 
 enum Piece{

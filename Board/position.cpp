@@ -49,12 +49,14 @@ std::ostream& operator<<(std::ostream& output, const Position& position) {
     return output;
 }
 
+/*
+    *Similar to a flashlight, frmo the square you are, checks what you can attack, and if you attack a piece in the same way it can attack you
+    there is a target on you
+*/
 bool is_square_attacked(Square sq, Side attacker, const Position& pos) {
     Side defender = static_cast<Side>(1 - attacker);
 
-    // Pawn: a pawn on square X attacks sq if sq is in pawn_attacks[attacker][X].
-    // Equivalently, look from the defender's perspective and check
-    // the attacker's pawn bitboard.
+    // Pawn
     Piece atk_pawn = (attacker == WHITE) ? W_PAWN : B_PAWN;
     if (pawn_attacks[defender][sq] & pos.pieces[atk_pawn]) return true;
 
@@ -149,7 +151,7 @@ Piece pieceGetter(char c) {
         case 'Q': return W_QUEEN;
         case 'K': return W_KING;
 
-        default:  return PIECE_NONE; // Sentinel value for invalid input or empty squares
+        default:  return PIECE_NONE; 
     }
 }
 

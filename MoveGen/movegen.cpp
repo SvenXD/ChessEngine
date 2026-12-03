@@ -8,9 +8,7 @@
 //   attacks = squares this piece can reach (already masked to legal targets)
 //   enemy   = enemy-occupied squares, used to flag captures
 // ---------------------------------------------------------------------------
-static void emit_moves(Square from, Bitboard attacks, Bitboard enemy,
-                       std::vector<Move>& out)
-{
+static void emit_moves(Square from, Bitboard attacks, Bitboard enemy, std::vector<Move>& out){
     while (attacks) {
         // Pops the copied attacks
         Square to = pop_lsb(attacks);
@@ -27,9 +25,9 @@ static void generate_knight_moves(const Position& pos, std::vector<Move>& out){
     /* Important to get the color or each and the type of piece*/
     Side us    = pos.side_to_move;
     Side them  = static_cast<Side>(1 - us);
-    Piece our_knight = (us == WHITE) ? W_KNIGHT : B_KNIGHT;
+    Piece ourKnight = (us == WHITE) ? W_KNIGHT : B_KNIGHT;
 
-    Bitboard knights = pos.pieces[our_knight];
+    Bitboard knights = pos.pieces[ourKnight];
     Bitboard targets = ~pos.colors[us];   // empty or enemy squares
     Bitboard enemy   = pos.colors[them];
 
@@ -169,7 +167,7 @@ static void generate_pawn_moves(const Position& pos, std::vector<Move>& out){
     while(pawns){
         Square from = pop_lsb(pawns);
         // Get the future pushed square
-        Square push_sq = static_cast<Square>(from + forward);
+        Square push_sq = from + forward;
 
         // -------------------------------------------------------------------
         // 1. PAWN PUSHES (Single & Double)
@@ -185,7 +183,7 @@ static void generate_pawn_moves(const Position& pos, std::vector<Move>& out){
                 out.push_back(make_move(from, push_sq, FLAG_QUIET));
 
                 // Double Push check: must start on rank 2/7 AND target rank 3/6 empty
-                Square double_push_sq = static_cast<Square>(from + 2 * forward);
+                Square double_push_sq = from + 2 * forward;
                 if (test_bit(rank_3, push_sq) && test_bit(empty, double_push_sq)) {
                     out.push_back(make_move(from, double_push_sq, FLAG_DOUBLE));
                 }
@@ -217,8 +215,7 @@ static void generate_pawn_moves(const Position& pos, std::vector<Move>& out){
     }
 }
 
-static void generate_castling_moves(const Position& pos, std::vector<Move>& out)
-{
+static void generate_castling_moves(const Position& pos, std::vector<Move>& out){
     Side us   = pos.side_to_move;
     Side them = static_cast<Side>(1 - us);
     // Pretty self explanatory, checks if they are busy and if any piece is attacking specific castling squares

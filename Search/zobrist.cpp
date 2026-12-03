@@ -15,8 +15,8 @@ namespace Zobrist{
         //* Setting up rng
 
         // TODO: check if use a set seed or a random idk
-        std::random_device rd;
-        std::mt19937_64 rng(rd());
+      //  std::random_device rd;
+        std::mt19937_64 rng(1070372); //stockfish uses it
 
         //* just as knowledge to have, if you create a randomizer and want limites, this the way to ensure the numbers have the same odds of showing up, here its redudant
         //std::uniform_int_distribution<uint64_t>dist(0, std::numeric_limits<uint64_t>::max());

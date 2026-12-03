@@ -1,6 +1,7 @@
 #include "evaluate.h"
 #include "pst.h"
 #include "../Utils/types.h"
+#include "../Utils/bit_utils.h"
 #include <algorithm>
 
 // Material values in centipawns
@@ -15,13 +16,6 @@ constexpr int KNIGHT_PHASE = 1;
 constexpr int BISHOP_PHASE = 1;
 constexpr int ROOK_PHASE   = 2;
 constexpr int QUEEN_PHASE  = 4;
-
-// Helper to pop the least significant bit (gets square index 0-63)
-inline Square pop_lsb(Bitboard& bb) {
-    Square sq = __builtin_ctzll(bb);
-    bb &= bb - 1; // Clear the bit
-    return sq;
-}
 
 // Lookup helpers
 inline int get_pst_white(const int pst[64], Square sq) { return pst[sq ^ 56]; }

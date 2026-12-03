@@ -1,6 +1,6 @@
 #include "sliding.h"
 
-// Walks outward from `from` in 4 directions, one bit at a time,
+// Walks outward from from in 4 directions, one bit at a time,
 // stopping after the first occupied square it hits. Each direction
 // is (rank_delta, file_delta). Returns a bitboard of every square
 // touched, including the blocker that stopped it.
@@ -11,8 +11,7 @@
 */
 
 /* Standar util for any attack*/
-static Bitboard ray_attacks(Square from, Bitboard occupied,
-                            const int dr[4], const int df[4]){
+static Bitboard ray_attacks(Square from, Bitboard occupied, const int dr[4], const int df[4]){
 
     /* Standar utils getting the rank and files starter to chekc from there*/
     Bitboard attacks = 0;
@@ -35,7 +34,9 @@ static Bitboard ray_attacks(Square from, Bitboard occupied,
 
             // Stop AFTER adding the blocker: you may capture it,
             // but you cannot see through it.
-            if (test_bit(occupied, s)) break;
+            if (test_bit(occupied, s)){
+                break;
+            } 
 
             r += dr[d];
             f += df[d];

@@ -1,6 +1,6 @@
 #include "Gui/ui.h"
 #include "Exceptions/exceptions.h"
-#include "Players/lichess_player.h"
+#include "Players/lichessplayer.h"
 
 #include <string>
 

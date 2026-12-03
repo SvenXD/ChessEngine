@@ -3,7 +3,9 @@
 /* tldr just checks all the pieces and the POS utils to see which one is there*/
 Piece piece_on(const Position& pos, Square sq) {
     for (int p = 0; p < 12; ++p)
-        if (test_bit(pos.pieces[p], sq)) return static_cast<Piece>(p);
+        if (test_bit(pos.pieces[p], sq)) {
+            return static_cast<Piece>(p);
+        }
     return PIECE_NONE;
 }
 
@@ -18,7 +20,7 @@ void make_move(Position& pos, Move m) {
     Side us   = pos.side_to_move;
     Side them = static_cast<Side>(1 - us);
 
-    // 1. Save undo information before mutating anything.
+    // Save undo information before mutating anything.
     UndoInfo u;
     u.castling_rights = pos.castling_rights;
     u.ep_square       = pos.ep_square;
@@ -27,7 +29,7 @@ void make_move(Position& pos, Move m) {
     // Figure out which piece is moving.
     Piece moving = piece_on(pos, from);
 
-    // 2. Handle captures (normal + promotion-capture).
+    //  Handle captures (normal + promotion-capture).
     if (flag == FLAG_CAPTURE || (flag >= FLAG_PROMO_N && flag <= FLAG_PROMO_Q)) {
         Piece captured = piece_on(pos, to);
         if (captured != PIECE_NONE) {
@@ -39,9 +41,9 @@ void make_move(Position& pos, Move m) {
         }
     }
 
-    // 3. En passant: remove the captured pawn, which is *behind* `to`.
+    //  En croassant: remove the captured pawn,  which is BEHIND or AHEAD of us
     if (flag == FLAG_EP) {
-        Square cap_sq = (us == WHITE) ? (Square)(to - 8) : (Square)(to + 8);
+        Square cap_sq = (us == WHITE) ? to - 8 : to + 8;
         Piece their_pawn = (us == WHITE) ? B_PAWN : W_PAWN;
         u.captured    = their_pawn;
         u.captured_sq = cap_sq;
@@ -50,12 +52,12 @@ void make_move(Position& pos, Move m) {
         pos.occupied           &= ~(1ULL << cap_sq);
     }
 
-    // 4. Remove the moving piece from `from`.
+    //Remove the moving piece from from.
     pos.pieces[moving] &= ~(1ULL << from);
     pos.colors[us]     &= ~(1ULL << from);
     pos.occupied       &= ~(1ULL << from);
 
-    // 5. Place it on `to` (possibly as a promoted piece).
+    //Place it on to (possibly as a promoted piece).
     Piece placed = moving;
     if (flag >= FLAG_PROMO_N && flag <= FLAG_PROMO_Q) {
         PieceType pt;
@@ -72,7 +74,7 @@ void make_move(Position& pos, Move m) {
     pos.colors[us]     |= (1ULL << to);
     pos.occupied       |= (1ULL << to);
 
-    // 6. Castling: also move the rook.
+    // Castling 
     if (flag == FLAG_CASTLE) {
         Square rook_from, rook_to;
         Piece  rook = (us == WHITE) ? W_ROOK : B_ROOK;
@@ -92,7 +94,7 @@ void make_move(Position& pos, Move m) {
         pos.occupied     |= (1ULL << rook_to);
     }
 
-    // 7. Update castling rights.
+    // Update castling rights.
     //   - King moves: both of that side's rights are gone.
     //   - Rook moves from its home square: that side's corresponding right is gone.
     //   - A rook is captured on its home square: enemy's right is gone.
@@ -103,24 +105,24 @@ void make_move(Position& pos, Move m) {
     if (from == 56 || to == 56) pos.castling_rights &= ~BQ_CASTLE; // a8
     if (from == 63 || to == 63) pos.castling_rights &= ~BK_CASTLE; // h8
 
-    // 8. En passant square for next ply.
+    //En passant square for next ply.
     if (flag == FLAG_DOUBLE) {
         pos.ep_square = (us == WHITE) ? (Square)(from + 8) : (Square)(from - 8);
     } else {
         pos.ep_square = -1;
     }
 
-    // 9. Halfmove clock: reset on pawn move or capture, else increment.
+    // Counter for the 50 move rule
     bool is_pawn  = (moving == W_PAWN || moving == B_PAWN);
     bool captured = (u.captured != PIECE_NONE);
     if (is_pawn || captured) pos.halfmove = 0;
     else                     pos.halfmove += 1;
 
-    // 10. Flip side; increment fullmove if black just moved.
+    // Flip side; 
     pos.side_to_move = them;
     if (us == BLACK) pos.fullmove += 1;
 
-    // 11. Record undo entry.
+    // Record undo entry.
     pos.undo_stack.push_back(u);
 }
 
@@ -140,9 +142,8 @@ void unmake_move(Position& pos, Move m) {
     UndoInfo u = pos.undo_stack.back();
     pos.undo_stack.pop_back();
 
-    // 1. Undo the piece placement on `to`.
-    //    If it was a promotion, the piece on `to` is a Q/R/B/N; we need
-    //    to remove it and restore the pawn on `from`.
+    //Undo the piece placement on to.
+
     if (flag >= FLAG_PROMO_N && flag <= FLAG_PROMO_Q) {
         PieceType pt;
         switch (flag) {
@@ -172,7 +173,7 @@ void unmake_move(Position& pos, Move m) {
         pos.occupied       |= (1ULL << from);
     }
 
-    // 2. Undo castling rook move.
+    // Undo castling rook 
     if (flag == FLAG_CASTLE) {
         Square rook_from, rook_to;
         Piece  rook = (us == WHITE) ? W_ROOK : B_ROOK;
@@ -192,7 +193,7 @@ void unmake_move(Position& pos, Move m) {
         pos.occupied     |= (1ULL << rook_from);
     }
 
-    // 3. Restore captured piece (normal capture, promotion-capture, or ep).
+    // Restore captured piece (normal capture, promotion-capture, or ep).
     if (u.captured != PIECE_NONE) {
         Side cap_color = (u.captured >= W_PAWN && u.captured <= W_KING) ? WHITE : BLACK;
         pos.pieces[u.captured] |= (1ULL << u.captured_sq);

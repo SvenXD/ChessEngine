@@ -1,4 +1,3 @@
-// uci.cpp
 #include "uci.h"
 #include "../Attacks/precomputed.h"
 #include "../Board/move.h"
@@ -10,8 +9,6 @@
 #include <string>
 #include <vector>
 
-// Forward declaration of parse_fen if it's not in position.h
-extern void parse_fen(Position& pos, const std::string& fen);
 //extern uint64_t perft_divide(Position& pos, int depth);
 
 // Helper: Converts a string like "e2e4" or "e7e8q" into Move 
@@ -63,7 +60,6 @@ Move parse_move(const std::string& move_str, const Position& pos) {
     return 0; // Invalid or illegal move
 }
 
-// In UCI/uci.cpp
 void parse_position(const std::string& command, Position& pos) {
     std::istringstream ss(command);
     std::string token;
@@ -120,9 +116,8 @@ void uci_loop() {
     parse_fen(pos, "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
 
     std::string line;
-    std::cout << "id name MyChessEngine\n";
-    std::cout << "id author You\n";
-    std::cout << "uciok\n";
+    std::cout << "Uci active\n";
+
 
     while (std::getline(std::cin, line)) {
         if (line.empty()) continue;
@@ -132,9 +127,7 @@ void uci_loop() {
         ss >> command;
 
         if (command == "uci") {
-            std::cout << "id name MyChessEngine\n";
-            std::cout << "id author You\n";
-            std::cout << "uciok\n";
+            std::cout << "Uci active\n";
         } 
         else if (command == "isready") {
             std::cout << "readyok\n";
