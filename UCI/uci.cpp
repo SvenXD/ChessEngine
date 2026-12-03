@@ -35,8 +35,8 @@ Move parse_move(const std::string& move_str, const Position& pos) {
         }
     }
 
-    std::vector<Move> moves;
-    generate_moves(pos, moves);
+    FixedList<Move, 256> moves;
+    generateMoves(pos, moves);
 
     int source_file = move_str[0] - 'a';
     int source_rank = move_str[1] - '1';

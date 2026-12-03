@@ -1,6 +1,10 @@
 #pragma once
 #include <atomic>
+#include <cstddef>
+#include <cstdint>
 #include "../Board/move.h"
+
+class BinarySerializer;
 
 enum TTFlag : uint8_t {
     TT_NONE  = 0,
@@ -16,6 +20,7 @@ struct TTEntry{
 
 class TranspositionTable{
     private:
+    friend class BinarySerializer;
 
     TTEntry* table;
     size_t numEntries;

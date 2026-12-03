@@ -8,19 +8,18 @@
 //   attacks = squares this piece can reach (already masked to legal targets)
 //   enemy   = enemy-occupied squares, used to flag captures
 // ---------------------------------------------------------------------------
-static void emit_moves(Square from, Bitboard attacks, Bitboard enemy, std::vector<Move>& out){
+static void emitMoves(Square from, Bitboard attacks, Bitboard enemy, FixedList<Move, 256>& out){
     while (attacks) {
         // Pops the copied attacks
         Square to = pop_lsb(attacks);
         //Checks for the move info if there is a peice or not to change the flag
         MoveFlag flag = test_bit(enemy, to) ? FLAG_CAPTURE : FLAG_QUIET;
-        out.push_back(make_move(from, to, flag));
+        out.pushBack(make_move(from, to, flag));
     }
 }
 
-
 /* Generates all the current possible knight moves taking into consideration all that are in the board*/
-static void generate_knight_moves(const Position& pos, std::vector<Move>& out){
+static void generateKnightMoves(const Position& pos, FixedList<Move, 256>& out){
 
     /* Important to get the color or each and the type of piece*/
     Side us    = pos.side_to_move;
@@ -47,11 +46,11 @@ static void generate_knight_moves(const Position& pos, std::vector<Move>& out){
             that WE can attack, that way we can prevent adding squares where there are pieces
             of our color, its the way to prevent attacking ourselves whilst attacking the rival
         */
-        emit_moves(from, knight_attacks[from] & targets, enemy, out);
+        emitMoves(from, knight_attacks[from] & targets, enemy, out);
     }
 }
 
-static void generate_bishop_moves(const Position& pos, std::vector<Move>& out){
+static void generateBishopMoves(const Position& pos, FixedList<Move, 256>& out){
     Side us = pos.side_to_move;
     Side them = static_cast<Side>(1-us);
 
@@ -68,12 +67,12 @@ static void generate_bishop_moves(const Position& pos, std::vector<Move>& out){
         // can have, that way ignores pieces of teh same color but sees everyhting
         Bitboard bishopAttacks = bishop_attacks(from, pos.occupied) & possibleTargets;
 
-        emit_moves(from, bishopAttacks , enemy, out);
+        emitMoves(from, bishopAttacks , enemy, out);
     }
 
 }
 
-static void generate_rook_moves(const Position& pos, std::vector<Move>& out){
+static void generateRookMoves(const Position& pos, FixedList<Move, 256>& out){
     Side us = pos.side_to_move;
     Side them = static_cast<Side>(1-us);
 
@@ -87,11 +86,11 @@ static void generate_rook_moves(const Position& pos, std::vector<Move>& out){
         Square from = pop_lsb(rooks);
         Bitboard rookAttacks = rook_attacks(from, pos.occupied) & possibleTargets;
 
-        emit_moves(from,rookAttacks,enemy,out);
+        emitMoves(from,rookAttacks,enemy,out);
     }   
 }
 
-static void generate_king_moves(const Position& pos, std::vector<Move>& out){
+static void generateKingMoves(const Position& pos, FixedList<Move, 256>& out){
     Side us   = pos.side_to_move;
     Side them = static_cast<Side>(1 - us);
 
@@ -104,11 +103,11 @@ static void generate_king_moves(const Position& pos, std::vector<Move>& out){
     while (kings) {
         Square from = pop_lsb(kings);
         Bitboard attacks = king_attacks[from] & possibleTargets;
-        emit_moves(from, attacks, enemy, out);
+        emitMoves(from, attacks, enemy, out);
     }
 }
 
-static void generate_queen_moves(const Position& pos, std::vector<Move>& out){
+static void generateQueenMoves(const Position& pos, FixedList<Move, 256>& out){
     Side us   = pos.side_to_move;
     Side them = static_cast<Side>(1 - us);
 
@@ -121,7 +120,7 @@ static void generate_queen_moves(const Position& pos, std::vector<Move>& out){
     while (queens) {
         Square from = pop_lsb(queens);
         Bitboard attacks = queen_attacks(from, pos.occupied) & targets;
-        emit_moves(from, attacks, enemy, out);
+        emitMoves(from, attacks, enemy, out);
     }
 }
 
@@ -129,7 +128,7 @@ static void generate_queen_moves(const Position& pos, std::vector<Move>& out){
     other pawns
 */
 
-static void generate_pawn_moves(const Position& pos, std::vector<Move>& out){
+static void generatePawnMoves(const Position& pos, FixedList<Move, 256>& out){
     Side us   = pos.side_to_move;
     Side them = static_cast<Side>(1 - us);
 
@@ -175,17 +174,17 @@ static void generate_pawn_moves(const Position& pos, std::vector<Move>& out){
         if (test_bit(empty, push_sq)) {
             // Is it a promotion push?
             if (test_bit(rank_7, from)) {
-                out.push_back(make_move(from, push_sq, FLAG_PROMO_Q));
-                out.push_back(make_move(from, push_sq, FLAG_PROMO_R));
-                out.push_back(make_move(from, push_sq, FLAG_PROMO_B));
-                out.push_back(make_move(from, push_sq, FLAG_PROMO_N));
+                out.pushBack(make_move(from, push_sq, FLAG_PROMO_Q));
+                out.pushBack(make_move(from, push_sq, FLAG_PROMO_R));
+                out.pushBack(make_move(from, push_sq, FLAG_PROMO_B));
+                out.pushBack(make_move(from, push_sq, FLAG_PROMO_N));
             } else {
-                out.push_back(make_move(from, push_sq, FLAG_QUIET));
+                out.pushBack(make_move(from, push_sq, FLAG_QUIET));
 
                 // Double Push check: must start on rank 2/7 AND target rank 3/6 empty
                 Square double_push_sq = from + 2 * forward;
                 if (test_bit(rank_3, push_sq) && test_bit(empty, double_push_sq)) {
-                    out.push_back(make_move(from, double_push_sq, FLAG_DOUBLE));
+                    out.pushBack(make_move(from, double_push_sq, FLAG_DOUBLE));
                 }
             }
         }
@@ -196,26 +195,26 @@ static void generate_pawn_moves(const Position& pos, std::vector<Move>& out){
         while (captures) {
             Square to = pop_lsb(captures);
             if (test_bit(rank_7, from)) {
-                out.push_back(make_move(from, to, FLAG_PROMO_Q));
-                out.push_back(make_move(from, to, FLAG_PROMO_R));
-                out.push_back(make_move(from, to, FLAG_PROMO_B));
-                out.push_back(make_move(from, to, FLAG_PROMO_N));
+                out.pushBack(make_move(from, to, FLAG_PROMO_Q));
+                out.pushBack(make_move(from, to, FLAG_PROMO_R));
+                out.pushBack(make_move(from, to, FLAG_PROMO_B));
+                out.pushBack(make_move(from, to, FLAG_PROMO_N));
             } else {
-                out.push_back(make_move(from, to, FLAG_CAPTURE));
+                out.pushBack(make_move(from, to, FLAG_CAPTURE));
             }
         }
 
         if (pos.ep_square != -1) {
             Bitboard ep_attacks = pawn_attacks[us][from] & (1ULL << pos.ep_square);
             if (ep_attacks) {
-                out.push_back(make_move(from, pos.ep_square, FLAG_EP));
+                out.pushBack(make_move(from, pos.ep_square, FLAG_EP));
             }
         }
 
     }
 }
 
-static void generate_castling_moves(const Position& pos, std::vector<Move>& out){
+static void generateCastlingMoves(const Position& pos, FixedList<Move, 256>& out){
     Side us   = pos.side_to_move;
     Side them = static_cast<Side>(1 - us);
     // Pretty self explanatory, checks if they are busy and if any piece is attacking specific castling squares
@@ -227,7 +226,7 @@ static void generate_castling_moves(const Position& pos, std::vector<Move>& out)
                     !is_square_attacked(SQ_F1, them, pos) &&
                     !is_square_attacked(SQ_G1, them, pos)) 
                 {
-                    out.push_back(make_move(SQ_E1, SQ_G1, FLAG_CASTLE));
+                    out.pushBack(make_move(SQ_E1, SQ_G1, FLAG_CASTLE));
                 }
             }
         }
@@ -238,7 +237,7 @@ static void generate_castling_moves(const Position& pos, std::vector<Move>& out)
                     !is_square_attacked(SQ_D1, them, pos) &&
                     !is_square_attacked(SQ_C1, them, pos)) 
                 {
-                    out.push_back(make_move(SQ_E1, SQ_C1, FLAG_CASTLE));
+                    out.pushBack(make_move(SQ_E1, SQ_C1, FLAG_CASTLE));
                 }
             }
         }
@@ -250,7 +249,7 @@ static void generate_castling_moves(const Position& pos, std::vector<Move>& out)
                     !is_square_attacked(SQ_F8, WHITE, pos) &&
                     !is_square_attacked(SQ_G8, WHITE, pos)) 
                 {
-                    out.push_back(make_move(SQ_E8, SQ_G8, FLAG_CASTLE));
+                    out.pushBack(make_move(SQ_E8, SQ_G8, FLAG_CASTLE));
                 }
             }
         }
@@ -261,21 +260,20 @@ static void generate_castling_moves(const Position& pos, std::vector<Move>& out)
                     !is_square_attacked(SQ_D8, WHITE, pos) &&
                     !is_square_attacked(SQ_C8, WHITE, pos)) 
                 {
-                    out.push_back(make_move(SQ_E8, SQ_C8, FLAG_CASTLE));
+                    out.pushBack(make_move(SQ_E8, SQ_C8, FLAG_CASTLE));
                 }
             }
         }
     }
 }
 
-void generate_moves(const Position& pos, std::vector<Move>& moves){
+void generateMoves(const Position& pos, FixedList<Move, 256>& moves){
     moves.clear();
-    generate_knight_moves(pos, moves);
-    generate_bishop_moves(pos, moves);
-    generate_rook_moves(pos, moves);
-    generate_queen_moves(pos, moves);
-    generate_king_moves(pos, moves);
-    generate_pawn_moves(pos,moves);
-    generate_castling_moves(pos,moves);
-
+    generateKnightMoves(pos, moves);
+    generateBishopMoves(pos, moves);
+    generateRookMoves(pos, moves);
+    generateQueenMoves(pos, moves);
+    generateKingMoves(pos, moves);
+    generatePawnMoves(pos, moves);
+    generateCastlingMoves(pos, moves);
 }

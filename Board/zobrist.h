@@ -1,6 +1,6 @@
 #pragma once
 #include "../Utils/types.h"
-#include "../Board/position.h"
+#include "position.h"
 #include "../Utils/bit_utils.h"
 
 namespace Zobrist{

@@ -5,13 +5,14 @@
 #include "MoveGen/movegen.h"
 #include "MakeMove/makemove.h"
 #include "Search/final_rebuilt.h"
-#include "Search/zobrist.h"
+#include "Board/zobrist.h"
 
 #include "Gui/ui.h"
+#include "Game/game_manager.h"
+#include "Players/humanplayer.h"
 
 #include <string>
 #include <iostream>
-#include <vector>
 
 namespace {
 
@@ -31,8 +32,12 @@ constexpr int sqSize = 100;
 constexpr int panelWidth = 300;
 constexpr int screenWidth = boardSize + panelWidth;
 constexpr int screenHeight = boardSize;
+const char startPosition[] =
+    "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
-Position pos;
+GameManager gameManager;
+HumanPlayer humanPlayer;
+Position& pos = gameManager.position();
 int selectedSq = -1;
 bool isDragging = false;
 std::string lastUci = "None";
@@ -69,8 +74,8 @@ int screenToSquare(float mx, float my) {
     return make_square(f, r);
 }
 
-void rebuildPosition(Position& p) {
-        parse_position("position startpos", p);
+void rebuildPosition() {
+    gameManager.reset(startPosition);
 }
 
 bool isSidePiece(Piece piece, Side side) {
@@ -81,8 +86,8 @@ bool isSidePiece(Piece piece, Side side) {
 }
 
 GameState getGameState(const Position& p) {
-    std::vector<Move> moves;
-    generate_moves(p, moves);
+    FixedList<Move, 256> moves;
+    generateMoves(p, moves);
 
     for (Move move : moves) {
         Position copy = p;
@@ -138,7 +143,10 @@ void tryCommitMove(Square fromSq, Square toSq) {
         return;
     }
 
-    make_move(pos, move);
+    humanPlayer.submitMove(move);
+    if (!gameManager.playSelectedMove(humanPlayer)) {
+        return;
+    }
     uci = move_to_string(move);
     lastUci = uci;
     botShouldMove = true;
@@ -149,7 +157,7 @@ void tryCommitMove(Square fromSq, Square toSq) {
 }
 
 void localInit() {
-    rebuildPosition(pos);
+    rebuildPosition();
 
     selectedSq = -1;
     isDragging = false;
@@ -196,7 +204,7 @@ bool localFrame() {
         Move best = parallelSearch(pos, 6, 4);
         if (best != 0) {
             std::string botUci = move_to_string(best);
-            make_move(pos, best);
+            gameManager.playMove(best);
             lastUci = botUci;
             std::cout << "Bot: " << botUci << "\n";
         }

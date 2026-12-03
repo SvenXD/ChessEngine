@@ -1,8 +1,12 @@
 #include "Attacks/precomputed.h"
-#include "Search/zobrist.h"
+#include "Board/zobrist.h"
+#include "Exceptions/exceptions.h"
+#include "Search/final_rebuilt.h"
 
 #include "Gui/ui.h"
 #include "Gui/screens.h"
+
+#include <iostream>
 
 enum class Screen {
      Menu,
@@ -12,6 +16,12 @@ enum class Screen {
 int main() {
     init_attack_tables();
     Zobrist::generateSeeds();
+    try {
+        loadTranspositionTable("transposition_table.bin");
+    } catch (const ChessFileException& error) {
+        std::cerr << "Starting with an empty transposition table: "
+                  << error.what() << '\n';
+    }
 
     InitWindow(1100, 800, "Chess engine");
     SetExitKey(KEY_NULL);
@@ -58,6 +68,13 @@ int main() {
     }
     
     CloseWindow();
+    try {
+        saveTranspositionTable("transposition_table.bin");
+    } catch (const ChessFileException& error) {
+        std::cerr << "Could not save transposition table: "
+                  << error.what() << '\n';
+        return 1;
+    }
     return 0;
 }
 

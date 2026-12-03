@@ -65,7 +65,7 @@ std::string LichessCommunicator::sendRequest(const std::string& endpoint, bool p
     std::string command = "curl " + flags + " \"https://lichess.org/api/" + endpoint 
                             + "\" -H \"Authorization: Bearer " + token + "\"";
 
-    //FILE* is just a memory address (a 64-bit number like 0x000001A4B2C04810) pointing to where Windows stored that stream's manager struct in your program's RAM.
+    //FILE* is just a memory address pointing to where Windows stored that stream's manager struct 
     FILE* pipe = _popen(command.c_str(), "r");
 
     std::string output;
@@ -139,13 +139,11 @@ std::string LichessCommunicator::streamGame(const std::string& gameId) {
                     myColor = BLACK;
                 }   
                 else {
-                    std::cerr << "Error: Your account is not in this game\n";
                     break;
                 }
 
                 colorKnown = true;
-                std::cout << "Playing as "
-                          << (myColor == WHITE ? "White" : "Black") << "\n";
+
             }
         }
 
@@ -156,7 +154,6 @@ std::string LichessCommunicator::streamGame(const std::string& gameId) {
             if (pos.side_to_move == myColor) {
                 Move best = parallelSearch(pos, 6, 4);
                 if (best == 0) {
-                    std::cerr << "No legal move found.\n";
                     continue;
                 }
 

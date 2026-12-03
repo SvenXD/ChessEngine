@@ -1,5 +1,7 @@
 #pragma once
 
+#include <stdexcept>
+
 template <typename T, int maxSize>
 class FixedList {
 public:
@@ -23,15 +25,14 @@ public:
         count = 0;
     }
 
-    bool pushBack(const T& value)
+    void pushBack(const T& value)
     {
         if (count >= maxSize) {
-            return false;
+            throw std::length_error("FixedList is full");
         }
 
         items[count] = value;
         count++;
-        return true;
     }
 
     T& operator[](int index)
@@ -42,6 +43,26 @@ public:
     const T& operator[](int index) const
     {
         return items[index];
+    }
+
+    T* begin()
+    {
+        return items;
+    }
+
+    T* end()
+    {
+        return items + count;
+    }
+
+    const T* begin() const
+    {
+        return items;
+    }
+
+    const T* end() const
+    {
+        return items + count;
     }
 
 private:

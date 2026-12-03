@@ -5,7 +5,8 @@
 #include <thread>
 #include <mutex>
 #include "transpositiontable.h"
-#include "zobrist.h"
+#include "../Board/zobrist.h"
+#include "../Serialization/binary_serializer.h"
 
 constexpr int INF = 50000;
 constexpr int MATE_SCORE = 50000;
@@ -32,6 +33,14 @@ inline int scoreFromTt(int score, int ply) {
 }
 
 static TranspositionTable tt(16);
+
+void saveTranspositionTable(const std::string& file) {
+    BinarySerializer::saveTable(file, tt);
+}
+
+void loadTranspositionTable(const std::string& file) {
+    BinarySerializer::loadTable(file, tt);
+}
 
 int negamax(Position& pos, int depth, Move& candidateMove, int ply, int alpha, int beta){
 
@@ -71,8 +80,8 @@ int negamax(Position& pos, int depth, Move& candidateMove, int ply, int alpha, i
 
 
     int best = -INF;
-    std::vector<Move> moves;
-    generate_moves(pos, moves);
+    FixedList<Move, 256> moves;
+    generateMoves(pos, moves);
     Move dummyMove = 0;
     Move currentBestMove = 0;
     int legalMoves = 0;
@@ -197,8 +206,8 @@ Move parallelSearch(Position& pos, int maxDepth, int numThreads){
 
     Move bestMove = globalResult.bestMove;
     if (bestMove != 0) {
-        std::vector<Move> moves;
-        generate_moves(pos, moves);
+        FixedList<Move, 256> moves;
+        generateMoves(pos, moves);
         bool legal = false;
 
         for (Move move : moves) {

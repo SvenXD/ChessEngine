@@ -1,17 +1,15 @@
 #pragma once
 
-#include <filesystem>
 #include <string>
-#include <vector>
 
-struct SerializedGame {
-    std::string initialFen;
-    std::vector<std::string> moves;
-};
+class TranspositionTable;
 
 class BinarySerializer {
 public:
-    static void save(const std::filesystem::path& file,
-                     const SerializedGame& game);
-    static SerializedGame load(const std::filesystem::path& file);
+    static void saveTable(
+        const std::string& file,
+        const TranspositionTable& table);
+    static void loadTable(
+        const std::string& file,
+        TranspositionTable& table);
 };

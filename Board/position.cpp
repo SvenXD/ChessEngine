@@ -1,6 +1,7 @@
 #include "position.h"
 #include "../Attacks/precomputed.h"
 #include "../Attacks/sliding.h"
+#include "zobrist.h"
 #include <ostream>
 #include <stdexcept>
 #include <sstream>
@@ -20,14 +21,7 @@ Piece Position::operator[](Square square) const {
 }
 
 bool Position::operator==(const Position& other) const {
-    for (int piece = 0; piece < PIECE_NUMBER; ++piece) {
-        if (pieces[piece] != other.pieces[piece]) {
-            return false;
-        }
-    }
-    return side_to_move == other.side_to_move &&
-           castling_rights == other.castling_rights &&
-           ep_square == other.ep_square;
+    return Zobrist::createHash(*this) == Zobrist::createHash(other);
 }
 
 bool Position::operator!=(const Position& other) const {

@@ -10,6 +10,7 @@ namespace Zobrist{
     uint64_t  castlingHash[16];
     uint64_t  enPasantHash[8];
     uint64_t  sideToMoveHash;
+    bool seedsGenerated = false;
 
     void generateSeeds(){
         //* Setting up rng
@@ -36,6 +37,7 @@ namespace Zobrist{
         for(int i = 0; i < 8; i++){
             enPasantHash[i] = rng();
         }
+        seedsGenerated = true;
     }
 
     /**
@@ -48,6 +50,10 @@ namespace Zobrist{
      * @return Returns the key in 64 bits
      */
     uint64_t createHash(const Position& pos){
+        if (!seedsGenerated) {
+            generateSeeds();
+        }
+
         uint64_t hash = 0;
 
         //* First generating for the position of each piece

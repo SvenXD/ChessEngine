@@ -1,7 +1,7 @@
 #pragma once
-#include <vector>
+
+#include "../Utils/fixed_list.h"
 #include "../Board/position.h"
 #include "../Board/move.h"
 
-// Fills moves with all pseudo-legal moves for the side to move.
-void generate_moves(const Position& pos, std::vector<Move>& moves);
+void generateMoves(const Position& position, FixedList<Move, 256>& moves);

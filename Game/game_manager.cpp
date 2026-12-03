@@ -2,6 +2,8 @@
 
 #include "../MakeMove/makemove.h"
 #include "../MoveGen/movegen.h"
+#include "../Players/player.h"
+#include "../Utils/fixed_list.h"
 
 namespace {
 
@@ -13,6 +15,11 @@ const char startPosition[] =
 GameManager::GameManager()
 {
     reset(startPosition);
+}
+
+Position& GameManager::position()
+{
+    return currentPosition;
 }
 
 const Position& GameManager::position() const
@@ -33,8 +40,8 @@ void GameManager::reset(const std::string& fen)
 
 bool GameManager::playMove(Move move)
 {
-    std::vector<Move> candidates;
-    generate_moves(currentPosition, candidates);
+    FixedList<Move, 256> candidates;
+    generateMoves(currentPosition, candidates);
     bool generated = false;
     for (Move candidate : candidates) {
         if (candidate == move) {
@@ -56,6 +63,15 @@ bool GameManager::playMove(Move move)
     make_move(currentPosition, move);
     playedMoves.push_back(move);
     return true;
+}
+
+bool GameManager::playSelectedMove(Player& player)
+{
+    Move move = 0;
+    if (!player.getSelectedMove(currentPosition, move)) {
+        return false;
+    }
+    return playMove(move);
 }
 
 bool GameManager::undoLastMove()

@@ -1,7 +1,7 @@
 #include "../Attacks/precomputed.h"
 #include "../Board/position.h"
-#include "../Search/new_search.h"
-#include "../Search/zobrist.h"
+#include "../Search/final_rebuilt.h"
+#include "../Board/zobrist.h"
 
 #include <chrono>
 #include <cstdlib>
@@ -32,16 +32,16 @@ int main(int argc, char* argv[])
     const int threadCounts[] = { 1, 2, 4 };
 
     std::cout << "threads,depth,milliseconds,bestmove\n";
-        for (int threadCount : threadCounts) {
+    for (int threadCount : threadCounts) {
         Position position;
-            parse_fen(position, startPosition);
+        parse_fen(position, startPosition);
         const auto start = std::chrono::steady_clock::now();
-            const Move bestMove = searchBestMove(position, depth, threadCount);
+        const Move bestMove = parallelSearch(position, depth, threadCount);
         const auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
             std::chrono::steady_clock::now() - start);
 
-            std::cout << threadCount << ',' << depth << ',' << elapsed.count()
-                      << ',' << move_to_string(bestMove) << '\n';
+        std::cout << threadCount << ',' << depth << ',' << elapsed.count()
+                  << ',' << move_to_string(bestMove) << '\n';
     }
     return EXIT_SUCCESS;
 }
