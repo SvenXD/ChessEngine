@@ -1,69 +1,161 @@
 # Bitboard Chess Engine
 
-A C++17 chess engine built around bitboards, with move generation, position evaluation, alpha-beta search, a UCI module, and a Lichess communication module.
+A chess engine written in C++17 and built around bitboards. It generates moves (including castling, en passant and promotions), scores positions with material and piece-square tables, and searches with negamax and alpha-beta pruning. The search uses a shared transposition table with Zobrist hashing and several threads working on the same position (Lazy SMP). You can play against it in a Raylib GUI, talk to it through a basic UCI interface, or connect it to Lichess as a bot.
 
-## Features
+What it doesn't have: quiescence search, move ordering beyond trying the transposition-table move first, saved games, or full UCI compliance. The only thing written to disk is the transposition table.
 
-- 64-bit bitboards for piece placement and occupancy.
-- FEN position setup and coordinate-notation move parsing.
-- Move generation for standard chess moves, including castling, en passant, and promotions.
-- Make/unmake support for searching move sequences.
-- Material and piece-square-table evaluation with middlegame/endgame weighting.
-- Negamax search with alpha-beta pruning, a transposition table, Zobrist position keys, and parallel workers.
-- Lichess challenge acceptance, game streaming, and move submission through the `curl` command-line tool.
+## What's in it
+
+- 64-bit bitboards for piece placement and occupancy
+- FEN setup and coordinate-notation moves (`e2e4`, `e7e8q`)
+- Make/unmake so the search can walk the move tree
+- Evaluation with material and piece-square tables, blending middlegame and endgame values
+- Negamax with alpha-beta, a transposition table, Zobrist keys and parallel workers
+- A local GUI and a Lichess screen
+- Lichess challenge accepting, game streaming and move sending through `curl`
 
 ## Project layout
 
-| Directory or file | Contents |
+| Folder | What's in it |
 | --- | --- |
-| `Attacks/` | Precomputed pawn, knight, and king attacks; sliding-piece attacks |
-| `MoveGen/` | Pseudo-legal move generation |
-| `MakeMove/` | Applying and undoing moves |
+| `Attacks/` | Precomputed pawn, knight and king attacks, plus rook/bishop/queen ray attacks |
+| `Board/` | `Position`, FEN parsing, move encoding, Zobrist hashing |
+| `MoveGen/` | Move generation (pseudo-legal, filtered when moves are made) |
+| `MakeMove/` | Making and undoing moves |
 | `Eval/` | Material and piece-square evaluation |
-| `Search/` | Negamax search, transposition table, and parallel workers |
-| `Board/` | Utils for the position and move representation |
-| `UCI/` | UCI command and position parsing |
-| `LichessCommunicator/` | Lichess API requests and game streaming |
-| `Players/` | Player interface, human input, and Lichess game control |
-| `Game/` | Game state, legal move application, and undo/history |
-| `Serialization/` | Binary transposition-table save/load |
-| `benchmarks/` | 1/2/4-thread Lazy SMP timing utility |
-| `Exceptions/` | Chess and API exception types |
-| `Utils/` | Shared chess types, bitboard utilities, and `FixedList<T, N>` |
-| `Apps/` | Standalone executable entry points |
+| `Search/` | Negamax, transposition table, parallel workers |
+| `UCI/` | UCI command loop and position parsing |
+| `LichessCommunicator/` | Lichess requests and game streaming |
+| `Players/` | Player interface, human input, Lichess player |
+| `Game/` | Game state, legal move checks, undo/history |
+| `Serialization/` | Saving and loading the transposition table |
+| `Gui/` | Raylib screens: menu, local game, Lichess |
+| `benchmarks/` | Perft check and the Lazy SMP timing program |
+| `Exceptions/` | Exception types |
+| `Utils/` | Shared types, bit helpers and `FixedList<T, N>` |
+| `Apps/` | Entry point for the UCI executable |
+| `assets/` | Board and piece images |
 
-## Requirements
+## What you need
 
 - CMake 3.16 or newer
-- A C++17 compiler
-- Thread support
-- Raylib in `C:/raylib/raylib/src`
-- `curl` available on `PATH` when using the Lichess communicator
+- A C++17 compiler (developed with MinGW/UCRT64)
+- Windows, because the Lichess code uses `_popen`/`_pclose`
+- Raylib headers and a MinGW-compatible `libraylib.a`
+- `curl.exe` on your `PATH`, only if you want to use Lichess
+
+### Raylib
+
+CMake expects the Raylib source folder at `C:/raylib/raylib/src`, and it needs `raylib.h` and `libraylib.a` in there. CMake does not download or build Raylib, so build it first with the same MinGW toolchain you'll use for this project.
+
+If Raylib lives somewhere else, point CMake at it:
+
+```powershell
+cmake -G "MinGW Makefiles" -S . -B build -DRAYLIB_SOURCE_DIR="C:/your/path/to/raylib/src"
+```
+
+The GUI also links `opengl32`, `gdi32` and `winmm`.
+
+### curl
+
+Windows 10 and 11 normally come with it. You can check with:
+
+```powershell
+curl --version
+```
 
 ## Build
 
-Run these commands from the repository root:
+From the repository root:
 
 ```powershell
-cmake -S . -B build
-cmake --build build
+cmake -G "MinGW Makefiles" -S . -B build
+cmake --build build --parallel
 ```
 
-The build creates `chess_gui`, `chess_uci`, `perft`, and `lazy_smp_benchmark`. It copies `assets/` beside the GUI executable so its relative asset paths work from the build output directory.
+For a clean release build:
 
+```powershell
+Remove-Item -Recurse -Force build
+cmake -G "MinGW Makefiles" -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+```
 
-## Implementation notes
+This produces four programs in `build/`:
 
-`FixedList<T, N>` is an array with a count of how many values have been added. `pushBack` puts a value into the next array slot; it reports a full list by throwing `std::length_error`. Move generation writes moves directly into a `FixedList<Move, 256>`, so it does not need a separate vector or per-generator template functions.
+| Program | What it does |
+| --- | --- |
+| `chess_gui.exe` | Local play and the Lichess screen |
+| `chess_uci.exe` | The engine over UCI |
+| `perft.exe` | Checks move generation against known node counts |
+| `lazy_smp_benchmark.exe` | Times the search with 1, 2 and 4 threads |
 
-`Position == Position` compares Zobrist hashes of the board and rule state, excluding move counters so that repeated positions can be detected.
+The build also copies `assets/` into `build/assets/`.
 
-The local GUI sends human moves through `HumanPlayer` and `GameManager`. Game saving is not implemented. The GUI and UCI apps load `transposition_table.bin` at startup and write it when they exit. The file contains only the transposition table's entries and is saved in the app's working directory.
+## Running the GUI
 
-The GUI calls `LichessPlayer` for challenge and stream operations. `LichessPlayer` forwards them to `LichessCommunicator`, which retains the existing HTTP and stream implementation.
+```powershell
+cd build
+.\chess_gui.exe
+```
 
-The UCI executable can be launched as `chess_uci` and accepts standard UCI commands on stdin.
+The menu has two options:
 
-## UCI module
+- **Local play:** you play White against the engine. Drag a piece, or click it and then click the destination. Right-click cancels a selection, and Esc goes back to the menu. Pawns that reach the last rank always promote to a queen.
+- **Lichess:** type your API token and the 8-character game or challenge ID (for example `SEgQstcf`, the part after `lichess.org/`). **Accept** accepts the challenge. **Stream** follows the game and plays the engine's moves on its turn.
 
-The `UCI/` module provides the UCI loop and parsing for `uci`, `isready`, `ucinewgame`, `position`, `go`, and `quit` commands. Position setup accepts `startpos` or a FEN followed by coordinate moves.
+The bot's account name is hard-coded as `sven_bot`, so the token has to belong to that account.
+
+The engine searches to depth 6 with 4 threads in both local and Lichess play.
+
+## Running UCI
+
+```powershell
+.\build\chess_uci.exe
+```
+
+Then type commands, for example:
+
+```text
+uci
+isready
+position startpos moves e2e4 e7e5
+go depth 5
+quit
+```
+
+What it understands:
+
+- `uci` answers `Uci active`. It doesn't send a name/author block or any options.
+- `isready` answers `readyok`.
+- `ucinewgame` goes back to the starting position.
+- `position` takes `startpos` or `fen <6-field FEN>`, optionally followed by `moves ...`.
+- `go` only reads `depth <n>` and defaults to depth 5. Time controls, `movetime`, `nodes` and `ponder` are ignored, and `go depth 0` isn't accepted.
+- It searches with 4 threads and prints `bestmove <move>`, or `bestmove 0000` if there is no legal move.
+
+## Checking it works
+
+### Perft
+
+```powershell
+.\build\perft.exe
+```
+
+This counts every move sequence from the starting position for depths 1 to 6 and compares the totals with the known values:
+
+```text
+Depth 1: 20
+Depth 2: 400
+Depth 3: 8902
+Depth 4: 197281
+Depth 5: 4865609
+Depth 6: 119060324
+```
+
+If a count is wrong it prints the expected one to stderr and exits with a non-zero code. If they all match, it exits with 0.
+
+### Benchmark
+
+```powershell
+.\build\lazy_smp_benchmark.exe
+```

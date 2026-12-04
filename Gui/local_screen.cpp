@@ -132,7 +132,6 @@ void tryCommitMove(Square fromSq, Square toSq) {
 
     Move move = parse_move(uci, pos);
 
-    std::cout << "Pre check move : --------- " << uci << std::endl;
     if (move == 0) {
         Piece pawn = piece_on(pos, from);
         if (pawn == W_PAWN || pawn == B_PAWN) {
@@ -152,8 +151,6 @@ void tryCommitMove(Square fromSq, Square toSq) {
     uci = move_to_string(move);
     lastUci = uci;
     botShouldMove = true;
-    std::cout << "Move: " << uci << "\n";
-
 }
 
 }
@@ -216,8 +213,6 @@ bool localFrame() {
 
         if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
             int clickedSq = screenToSquare(mouse.x, mouse.y);
-
-            std::cout << "Mouse x pos: " << mouse.x << " | mouse y pos: " << mouse.y << std::endl;
 
             if (clickedSq != -1) {
                 Piece clickedPiece = piece_on(pos, clickedSq);
